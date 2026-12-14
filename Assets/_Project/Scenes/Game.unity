@@ -444,6 +444,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf5fcad40fd62469c9a0b7d9381735ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _playerConfig: {fileID: 11400000, guid: 7d517db3d817143a39974305a2f6c41b, type: 2}
+  _enemyConfig: {fileID: 11400000, guid: 5a8d888c8a3a54323b9cd2bb377e78fd, type: 2}
 --- !u!114 &1167595873
 MonoBehaviour:
   m_ObjectHideFlags: 0
