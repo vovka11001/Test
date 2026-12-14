@@ -3,11 +3,14 @@ using Zenject;
 
 public class GameInstaller : MonoInstaller
 {
+    private const string EnemiesGroupName = "Enemies";
+
     [SerializeField] private PlayerConfig _playerConfig;
     [SerializeField] private EnemyConfig _enemyConfig;
     [SerializeField] private PlayerInputView _playerInputView;
     [SerializeField] private PlayerView _playerView;
     [SerializeField] private PatrolPointsView _patrolPointsView;
+    [SerializeField] private EnemyView _enemyPrefab;
 
     public override void InstallBindings()
     {
@@ -33,5 +36,8 @@ public class GameInstaller : MonoInstaller
     private void BindEnemies()
     {
         Container.BindInstance(_patrolPointsView);
+        Container.BindFactory<EnemyView, EnemyView.Factory>().FromComponentInNewPrefab(_enemyPrefab)
+            .UnderTransformGroup(EnemiesGroupName);
+        Container.BindFactory<EnemyView, PatrolRoute, EnemyPresenter, EnemyPresenter.Factory>();
     }
 }

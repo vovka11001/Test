@@ -17,3 +17,4 @@ MonoBehaviour:
   _maxEnemiesOnLevel: 5
   _patrolSpeed: 2
   _patrolPointReachDistance: 0.1
+  _patrolPointCheckIntervalSeconds: 0.2
