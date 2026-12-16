@@ -12,13 +12,16 @@ public class PatrolRoute
     private readonly IReadOnlyList<Vector3> _points;
     private int _currentIndex;
 
-    public PatrolRoute(IReadOnlyList<Vector3> points)
+    public PatrolRoute(IReadOnlyList<Vector3> points, int startPointIndex)
     {
         if (points.Count < MinPointsCount)
             throw new ArgumentException($"Patrol route needs at least {MinPointsCount} points", nameof(points));
 
+        if (startPointIndex < FirstPointIndex || startPointIndex >= points.Count)
+            throw new ArgumentOutOfRangeException(nameof(startPointIndex));
+
         _points = points;
-        _currentIndex = Random.Range(FirstPointIndex, _points.Count);
+        _currentIndex = startPointIndex;
     }
 
     public Vector3 CurrentPoint => _points[_currentIndex];

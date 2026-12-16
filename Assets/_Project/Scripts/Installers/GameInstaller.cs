@@ -39,5 +39,6 @@ public class GameInstaller : MonoInstaller
         Container.BindFactory<EnemyView, EnemyView.Factory>().FromComponentInNewPrefab(_enemyPrefab)
             .UnderTransformGroup(EnemiesGroupName);
         Container.BindFactory<EnemyView, PatrolRoute, EnemyPresenter, EnemyPresenter.Factory>();
+        Container.BindInterfacesAndSelfTo<EnemySpawner>().AsSingle();
     }
 }
