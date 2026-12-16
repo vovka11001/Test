@@ -7,12 +7,15 @@ public class PatrolRoute
 {
     private const int MinPointsCount = 2;
     private const int FirstPointIndex = 0;
-    private const int MinIndexOffset = 1;
+    private const int NoCandidates = 0;
 
     private readonly IReadOnlyList<Vector3> _points;
+    private readonly PatrolPointReservations _reservations;
+    private readonly List<int> _candidateIndices = new List<int>();
     private int _currentIndex;
+    private bool _isCurrentPointReserved;
 
-    public PatrolRoute(IReadOnlyList<Vector3> points, int startPointIndex)
+    public PatrolRoute(IReadOnlyList<Vector3> points, PatrolPointReservations reservations, int startPointIndex)
     {
         if (points.Count < MinPointsCount)
             throw new ArgumentException($"Patrol route needs at least {MinPointsCount} points", nameof(points));
@@ -21,6 +24,7 @@ public class PatrolRoute
             throw new ArgumentOutOfRangeException(nameof(startPointIndex));
 
         _points = points;
+        _reservations = reservations;
         _currentIndex = startPointIndex;
     }
 
@@ -28,7 +32,46 @@ public class PatrolRoute
 
     public void SelectNextPoint()
     {
-        int indexOffset = Random.Range(MinIndexOffset, _points.Count);
-        _currentIndex = (_currentIndex + indexOffset) % _points.Count;
+        int nextIndex = PickNextIndex();
+
+        Release();
+        _currentIndex = nextIndex;
+        _reservations.Reserve(_currentIndex);
+        _isCurrentPointReserved = true;
+    }
+
+    public void Release()
+    {
+        if (_isCurrentPointReserved == false)
+            return;
+
+        _reservations.Release(_currentIndex);
+        _isCurrentPointReserved = false;
+    }
+
+    private int PickNextIndex()
+    {
+        CollectCandidates(onlyFreePoints: true);
+
+        if (_candidateIndices.Count == NoCandidates)
+            CollectCandidates(onlyFreePoints: false);
+
+        return _candidateIndices[Random.Range(FirstPointIndex, _candidateIndices.Count)];
+    }
+
+    private void CollectCandidates(bool onlyFreePoints)
+    {
+        _candidateIndices.Clear();
+
+        for (int pointIndex = FirstPointIndex; pointIndex < _points.Count; pointIndex++)
+        {
+            if (pointIndex == _currentIndex)
+                continue;
+
+            if (onlyFreePoints && _reservations.IsFree(pointIndex) == false)
+                continue;
+
+            _candidateIndices.Add(pointIndex);
+        }
     }
 }

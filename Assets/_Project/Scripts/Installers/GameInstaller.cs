@@ -32,6 +32,7 @@ public class GameInstaller : MonoInstaller
         Container.BindInterfacesAndSelfTo<PlayerModel>().AsSingle();
         Container.BindInterfacesAndSelfTo<PlayerWeapon>().AsSingle();
         Container.BindInterfacesTo<PlayerMovementPresenter>().AsSingle();
+        Container.BindInterfacesTo<PlayerAttackPresenter>().AsSingle();
     }
 
     private void BindEnemies()

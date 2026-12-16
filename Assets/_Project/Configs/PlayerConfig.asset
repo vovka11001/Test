@@ -16,3 +16,4 @@ MonoBehaviour:
   _attacksPerSecond: 1.5
   _damage: 25
   _attackRadius: 3
+  _targetSearchIntervalSeconds: 0.1

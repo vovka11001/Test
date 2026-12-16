@@ -45,6 +45,7 @@ public class EnemyPresenter : IAttackTarget, IDisposable
     public void Dispose()
     {
         _subscriptions.Dispose();
+        _route.Release();
         _health.Dispose();
     }
 
@@ -57,6 +58,7 @@ public class EnemyPresenter : IAttackTarget, IDisposable
     private void HandleDeath()
     {
         _subscriptions.Dispose();
+        _route.Release();
         _view.Despawn();
     }
 

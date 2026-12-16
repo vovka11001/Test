@@ -13,6 +13,7 @@ public class EnemySpawner : IInitializable, IDisposable
     private readonly TargetRegistry _targetRegistry;
     private readonly IReadOnlyList<Vector3> _patrolPoints;
     private readonly ShuffledIndexBag _startPointIndices;
+    private readonly PatrolPointReservations _patrolPointReservations;
     private readonly List<EnemyPresenter> _aliveEnemies = new List<EnemyPresenter>();
 
     public EnemySpawner(EnemyView.Factory viewFactory, EnemyPresenter.Factory presenterFactory,
@@ -24,6 +25,7 @@ public class EnemySpawner : IInitializable, IDisposable
         _targetRegistry = targetRegistry;
         _patrolPoints = patrolPointsView.Positions;
         _startPointIndices = new ShuffledIndexBag(_patrolPoints.Count);
+        _patrolPointReservations = new PatrolPointReservations(_patrolPoints.Count);
     }
 
     public void Initialize()
@@ -42,7 +44,7 @@ public class EnemySpawner : IInitializable, IDisposable
 
     private void Spawn()
     {
-        PatrolRoute route = new PatrolRoute(_patrolPoints, _startPointIndices.TakeNext());
+        PatrolRoute route = new PatrolRoute(_patrolPoints, _patrolPointReservations, _startPointIndices.TakeNext());
         EnemyView view = _viewFactory.Create();
         EnemyPresenter enemy = _presenterFactory.Create(view, route);
         enemy.Initialize();
