@@ -36,6 +36,7 @@ public class GameInstaller : MonoInstaller
     private void BindEnemies()
     {
         Container.BindInstance(_patrolPointsView);
+        Container.BindInterfacesAndSelfTo<TargetRegistry>().AsSingle();
         Container.BindFactory<EnemyView, EnemyView.Factory>().FromComponentInNewPrefab(_enemyPrefab)
             .UnderTransformGroup(EnemiesGroupName);
         Container.BindFactory<EnemyView, PatrolRoute, EnemyPresenter, EnemyPresenter.Factory>();

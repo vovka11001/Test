@@ -10,16 +10,18 @@ public class EnemySpawner : IInitializable, IDisposable
     private readonly EnemyView.Factory _viewFactory;
     private readonly EnemyPresenter.Factory _presenterFactory;
     private readonly EnemyConfig _config;
+    private readonly TargetRegistry _targetRegistry;
     private readonly IReadOnlyList<Vector3> _patrolPoints;
     private readonly ShuffledIndexBag _startPointIndices;
     private readonly List<EnemyPresenter> _aliveEnemies = new List<EnemyPresenter>();
 
     public EnemySpawner(EnemyView.Factory viewFactory, EnemyPresenter.Factory presenterFactory,
-        PatrolPointsView patrolPointsView, EnemyConfig config)
+        PatrolPointsView patrolPointsView, EnemyConfig config, TargetRegistry targetRegistry)
     {
         _viewFactory = viewFactory;
         _presenterFactory = presenterFactory;
         _config = config;
+        _targetRegistry = targetRegistry;
         _patrolPoints = patrolPointsView.Positions;
         _startPointIndices = new ShuffledIndexBag(_patrolPoints.Count);
     }
@@ -46,5 +48,6 @@ public class EnemySpawner : IInitializable, IDisposable
         enemy.Initialize();
 
         _aliveEnemies.Add(enemy);
+        _targetRegistry.Register(enemy);
     }
 }

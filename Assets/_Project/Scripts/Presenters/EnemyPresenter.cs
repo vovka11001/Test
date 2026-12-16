@@ -1,8 +1,9 @@
 using System;
 using R3;
+using UnityEngine;
 using Zenject;
 
-public class EnemyPresenter : IDisposable
+public class EnemyPresenter : IAttackTarget, IDisposable
 {
     private readonly EnemyView _view;
     private readonly PatrolRoute _route;
@@ -21,6 +22,8 @@ public class EnemyPresenter : IDisposable
         _view.SetStoppingDistance(config.PatrolPointReachDistance);
     }
 
+    public Vector3 Position => _view.Position;
+    public bool IsAlive => _health.IsDead == false;
     public Observable<Unit> Died => _health.Died;
 
     public void Initialize()
