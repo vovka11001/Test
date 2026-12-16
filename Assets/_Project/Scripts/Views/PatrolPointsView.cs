@@ -6,5 +6,8 @@ public class PatrolPointsView : MonoBehaviour
 {
     [SerializeField] private Transform[] _points;
 
-    public IReadOnlyList<Vector3> Positions => _points.Select(point => point.position).ToArray();
+    public IReadOnlyList<Vector3> GetPositions()
+    {
+        return _points.Select(point => point.position).ToArray();
+    }
 }

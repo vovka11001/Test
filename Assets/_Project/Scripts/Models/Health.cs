@@ -9,9 +9,9 @@ public class Health : IDisposable
     private readonly Subject<Unit> _died = new Subject<Unit>();
     private int _current;
 
-    public Health(int max)
+    public Health(int maxHealth)
     {
-        _current = max;
+        _current = maxHealth;
     }
 
     public Observable<Unit> Died => _died;

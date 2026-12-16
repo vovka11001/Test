@@ -27,7 +27,7 @@ public class EnemySpawner : IEnemyKillNotifier, IInitializable, IDisposable
         _presenterFactory = presenterFactory;
         _config = config;
         _targetRegistry = targetRegistry;
-        _patrolPoints = patrolPointsView.Positions;
+        _patrolPoints = patrolPointsView.GetPositions();
         _startPointIndices = new ShuffledIndexBag(_patrolPoints.Count);
         _patrolPointReservations = new PatrolPointReservations(_patrolPoints.Count);
         _respawnDelay = TimeSpan.FromSeconds(config.RespawnDelaySeconds);

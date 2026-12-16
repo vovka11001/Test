@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PlayerWeapon : IDisposable
 {
-    private const float CoolDownSeconds = 1f;
+    private const float OneSecond = 1f;
 
     private readonly int _damage;
     private readonly TimeSpan _cooldown;
@@ -16,7 +16,7 @@ public class PlayerWeapon : IDisposable
     public PlayerWeapon(PlayerConfig config)
     {
         _damage = config.Damage;
-        _cooldown = TimeSpan.FromSeconds(CoolDownSeconds / config.AttacksPerSecond);
+        _cooldown = TimeSpan.FromSeconds(OneSecond / config.AttacksPerSecond);
     }
 
     public ReadOnlyReactiveProperty<bool> IsReady => _isReady;
