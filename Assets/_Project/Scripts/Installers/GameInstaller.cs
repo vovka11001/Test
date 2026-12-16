@@ -11,12 +11,14 @@ public class GameInstaller : MonoInstaller
     [SerializeField] private PlayerView _playerView;
     [SerializeField] private PatrolPointsView _patrolPointsView;
     [SerializeField] private EnemyView _enemyPrefab;
+    [SerializeField] private KillCounterView _killCounterView;
 
     public override void InstallBindings()
     {
         BindConfigs();
         BindPlayer();
         BindEnemies();
+        BindHud();
     }
 
     private void BindConfigs()
@@ -43,5 +45,12 @@ public class GameInstaller : MonoInstaller
             .UnderTransformGroup(EnemiesGroupName);
         Container.BindFactory<EnemyView, PatrolRoute, EnemyPresenter, EnemyPresenter.Factory>();
         Container.BindInterfacesAndSelfTo<EnemySpawner>().AsSingle();
+    }
+
+    private void BindHud()
+    {
+        Container.BindInstance(_killCounterView);
+        Container.BindInterfacesAndSelfTo<KillCounter>().AsSingle();
+        Container.BindInterfacesTo<KillCounterPresenter>().AsSingle();
     }
 }

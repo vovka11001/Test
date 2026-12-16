@@ -4,7 +4,7 @@ using R3;
 using UnityEngine;
 using Zenject;
 
-public class EnemySpawner : IInitializable, IDisposable
+public class EnemySpawner : IEnemyKillNotifier, IInitializable, IDisposable
 {
     private const int NoEnemies = 0;
 
@@ -18,6 +18,7 @@ public class EnemySpawner : IInitializable, IDisposable
     private readonly TimeSpan _respawnDelay;
     private readonly List<EnemyPresenter> _aliveEnemies = new List<EnemyPresenter>();
     private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
+    private readonly Subject<Unit> _enemyKilled = new Subject<Unit>();
 
     public EnemySpawner(EnemyView.Factory viewFactory, EnemyPresenter.Factory presenterFactory,
         PatrolPointsView patrolPointsView, EnemyConfig config, TargetRegistry targetRegistry)
@@ -32,6 +33,8 @@ public class EnemySpawner : IInitializable, IDisposable
         _respawnDelay = TimeSpan.FromSeconds(config.RespawnDelaySeconds);
     }
 
+    public Observable<Unit> EnemyKilled => _enemyKilled;
+
     public void Initialize()
     {
         for (int spawnedCount = NoEnemies; spawnedCount < _config.MaxEnemiesOnLevel; spawnedCount++)
@@ -41,6 +44,7 @@ public class EnemySpawner : IInitializable, IDisposable
     public void Dispose()
     {
         _subscriptions.Dispose();
+        _enemyKilled.Dispose();
 
         foreach (EnemyPresenter enemy in _aliveEnemies)
             enemy.Dispose();
@@ -66,6 +70,7 @@ public class EnemySpawner : IInitializable, IDisposable
         _targetRegistry.Unregister(enemy);
         _aliveEnemies.Remove(enemy);
         enemy.Dispose();
+        _enemyKilled.OnNext(Unit.Default);
 
         Observable.Timer(_respawnDelay).Subscribe(_ => Spawn()).AddTo(_subscriptions);
     }
