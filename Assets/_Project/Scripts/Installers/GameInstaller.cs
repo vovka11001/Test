@@ -30,6 +30,7 @@ public class GameInstaller : MonoInstaller
         Container.BindInstance(_playerInputView);
         Container.BindInstance(_playerView);
         Container.BindInterfacesAndSelfTo<PlayerModel>().AsSingle();
+        Container.BindInterfacesAndSelfTo<PlayerWeapon>().AsSingle();
         Container.BindInterfacesTo<PlayerMovementPresenter>().AsSingle();
     }
 
