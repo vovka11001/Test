@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using R3;
 using UnityEngine;
 using Zenject;
 
@@ -14,7 +15,9 @@ public class EnemySpawner : IInitializable, IDisposable
     private readonly IReadOnlyList<Vector3> _patrolPoints;
     private readonly ShuffledIndexBag _startPointIndices;
     private readonly PatrolPointReservations _patrolPointReservations;
+    private readonly TimeSpan _respawnDelay;
     private readonly List<EnemyPresenter> _aliveEnemies = new List<EnemyPresenter>();
+    private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
     public EnemySpawner(EnemyView.Factory viewFactory, EnemyPresenter.Factory presenterFactory,
         PatrolPointsView patrolPointsView, EnemyConfig config, TargetRegistry targetRegistry)
@@ -26,6 +29,7 @@ public class EnemySpawner : IInitializable, IDisposable
         _patrolPoints = patrolPointsView.Positions;
         _startPointIndices = new ShuffledIndexBag(_patrolPoints.Count);
         _patrolPointReservations = new PatrolPointReservations(_patrolPoints.Count);
+        _respawnDelay = TimeSpan.FromSeconds(config.RespawnDelaySeconds);
     }
 
     public void Initialize()
@@ -36,6 +40,8 @@ public class EnemySpawner : IInitializable, IDisposable
 
     public void Dispose()
     {
+        _subscriptions.Dispose();
+
         foreach (EnemyPresenter enemy in _aliveEnemies)
             enemy.Dispose();
 
@@ -49,7 +55,18 @@ public class EnemySpawner : IInitializable, IDisposable
         EnemyPresenter enemy = _presenterFactory.Create(view, route);
         enemy.Initialize();
 
+        enemy.Died.Take(1).Subscribe(_ => HandleEnemyDied(enemy)).AddTo(_subscriptions);
+
         _aliveEnemies.Add(enemy);
         _targetRegistry.Register(enemy);
+    }
+
+    private void HandleEnemyDied(EnemyPresenter enemy)
+    {
+        _targetRegistry.Unregister(enemy);
+        _aliveEnemies.Remove(enemy);
+        enemy.Dispose();
+
+        Observable.Timer(_respawnDelay).Subscribe(_ => Spawn()).AddTo(_subscriptions);
     }
 }
